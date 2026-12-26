@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="2027羊年新年礼物，人人有份，点进来领取你的那一份。">
+<title>2027新年礼物 · 羊年大吉</title>
+<style>
+  :root { --u: calc(min(100vw, 480px) / 720); }
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  body {
+    font-family: "PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+    background: #5c0808;
+    color: #fff8ec;
+  }
+  .stage {
+    position:relative; width:min(100vw,480px); margin:0 auto; min-height:100dvh;
+    overflow:hidden;
+    background:
+      radial-gradient(120% 60% at 50% -10%, #d92b2b 0%, rgba(217,43,43,0) 60%),
+      linear-gradient(180deg,#8f1010 0%,#a81212 45%,#6d0a0a 100%);
+    padding: calc(56 * var(--u)) calc(44 * var(--u)) calc(64 * var(--u));
+  }
+  canvas.fx { position:fixed; inset:0; pointer-events:none; z-index:5; }
+  .screen { display:none; position:relative; z-index:2; }
+  .screen.on { display:block; animation: fadeUp .55s ease both; }
+  @keyframes fadeUp { from{opacity:0; transform:translateY(calc(26 * var(--u)));} to{opacity:1; transform:none;} }
+
+  /* lanterns */
+  .lanterns { position:absolute; top:0; left:0; right:0; display:flex; justify-content:space-between; padding:0 calc(36 * var(--u)); z-index:1; pointer-events:none; }
+  .lantern { width:calc(92 * var(--u)); text-align:center; transform-origin:50% 0; animation: swing 3.6s ease-in-out infinite; }
+  .lantern.r { animation-delay:-1.8s; }
+  .lantern .string { width:calc(3 * var(--u)); height:calc(52 * var(--u)); background:#f5c542; margin:0 auto; }
+  .lantern .body {
+    width:calc(92 * var(--u)); height:calc(76 * var(--u)); border-radius:50%;
+    background: radial-gradient(ellipse at 50% 40%, #ff5a3c, #c81e1e 75%);
+    border: calc(3 * var(--u)) solid #f5c542;
+    display:flex; align-items:center; justify-content:center;
+    font-size:calc(40 * var(--u)); font-weight:800; color:#ffe9a8;
+    box-shadow: 0 0 calc(36 * var(--u)) rgba(255,120,40,.55);
+  }
+  .lantern .tassel { width:calc(4 * var(--u)); height:calc(40 * var(--u)); background:#f5c542; margin:0 auto; border-radius:2px; }
+  @keyframes swing { 0%,100%{transform:rotate(4deg);} 50%{transform:rotate(-4deg);} }
+
+  .year-tag {
+    display:inline-block; margin-top:calc(70 * var(--u));
+    padding:calc(10 * var(--u)) calc(30 * var(--u));
+    border:calc(2 * var(--u)) solid #f5c542; border-radius:999px;
+    color:#ffd97a; font-size:calc(30 * var(--u)); letter-spacing:calc(6 * var(--u)); font-weight:700;
+    background:rgba(0,0,0,.18);
+  }
+  h1 { font-size:calc(76 * var(--u)); line-height:1.25; margin-top:calc(34 * var(--u)); font-weight:900; }
+  h1 .gold { color:#ffd97a; text-shadow:0 calc(4 * var(--u)) calc(24 * var(--u)) rgba(245,197,66,.45); }
+  .sub { margin-top:calc(22 * var(--u)); font-size:calc(32 * var(--u)); color:#ffd9c2; line-height:1.6; }
+  .center { text-align:center; }
+
+  /* gift box */
+  .gift-wrap { margin:calc(56 * var(--u)) auto calc(10 * var(--u)); width:calc(300 * var(--u)); height:calc(280 * var(--u)); position:relative; }
+  .gift-glow { position:absolute; inset:calc(-30 * var(--u)); border-radius:50%;
+    background:radial-gradient(circle, rgba(255,205,80,.5), rgba(255,205,80,0) 65%);
+    animation:pulse 2s ease-in-out infinite; }
+  @keyframes pulse { 0%,100%{opacity:.55; transform:scale(.96);} 50%{opacity:1; transform:scale(1.05);} }
+  .gift { position:absolute; left:50%; bottom:0; transform:translateX(-50%); animation:bob 2.2s ease-in-out infinite; }
+  @keyframes bob { 0%,100%{transform:translateX(-50%) translateY(0) rotate(-1.2deg);} 50%{transform:translateX(-50%) translateY(calc(-14 * var(--u))) rotate(1.2deg);} }
+  .gift .box { width:calc(240 * var(--u)); height:calc(190 * var(--u)); border-radius:calc(18 * var(--u));
+    background:linear-gradient(160deg,#e0342c,#a81212); border:calc(4 * var(--u)) solid #f5c542; position:relative; overflow:hidden; }
+  .gift .lid { width:calc(272 * var(--u)); height:calc(58 * var(--u)); border-radius:calc(16 * var(--u));
+    background:linear-gradient(160deg,#f04438,#c81e1e); border:calc(4 * var(--u)) solid #f5c542;
+    position:absolute; left:50%; top:calc(-58 * var(--u)); transform:translateX(-50%); z-index:2; }
+  .gift .ribbon-v { position:absolute; top:0; bottom:0; left:50%; width:calc(44 * var(--u)); transform:translateX(-50%);
+    background:linear-gradient(180deg,#ffd97a,#f5c542); z-index:1; }
+  .gift .bow { position:absolute; left:50%; top:calc(-104 * var(--u)); transform:translateX(-50%); z-index:3;
+    font-size:calc(64 * var(--u)); color:#ffd97a; text-shadow:0 calc(3 * var(--u)) calc(10 * var(--u)) rgba(0,0,0,.35); }
+  .gift .fu { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; z-index:2;
+    font-size:calc(96 * var(--u)); font-weight:900; color:#ffe9a8; text-shadow:0 calc(4 * var(--u)) calc(16 * var(--u)) rgba(0,0,0,.4); }
+
+  .stats { display:flex; gap:calc(18 * var(--u)); margin-top:calc(48 * var(--u)); }
+  .stat { flex:1; background:rgba(255,248,236,.1); border:calc(2 * var(--u)) solid rgba(245,197,66,.45);
+    border-radius:calc(22 * var(--u)); padding:calc(24 * var(--u)) 0; text-align:center; }
+  .stat b { display:block; font-size:calc(40 * var(--u)); color:#ffd97a; }
+  .stat span { font-size:calc(26 * var(--u)); color:#ffd9c2; }
+
+  .btn-main {
+    display:block; width:100%; margin-top:calc(52 * var(--u));
+    padding:calc(34 * var(--u)) 0; border:none; border-radius:999px; cursor:pointer;
+    font-size:calc(40 * var(--u)); font-weight:900; letter-spacing:calc(3 * var(--u)); color:#7a0c0c;
+    background:linear-gradient(180deg,#ffe9a8,#f5c542 60%,#e8a91c);
+    box-shadow:0 calc(14 * var(--u)) calc(36 * var(--u)) rgba(0,0,0,.35), inset 0 calc(3 * var(--u)) 0 rgba(255,255,255,.7);
+    animation:btnPulse 1.8s ease-in-out infinite;
+  }
+  @keyframes btnPulse { 0%,100%{transform:scale(1);} 50%{transform:scale(1.025);} }
+  .btn-main:active { transform:scale(.98); }
+  .fine { margin-top:calc(28 * var(--u)); text-align:center; font-size:calc(26 * var(--u)); color:rgba(255,217,194,.75); }
+
+  /* processing */
+  .proc-title { margin-top:calc(120 * var(--u)); font-size:calc(56 * var(--u)); font-weight:900; text-align:center; }
+  .proc-sub { margin-top:calc(18 * var(--u)); text-align:center; font-size:calc(30 * var(--u)); color:#ffd9c2; }
+  .checklist { margin-top:calc(64 * var(--u)); background:rgba(255,248,236,.08);
+    border:calc(2 * var(--u)) solid rgba(245,197,66,.4); border-radius:calc(28 * var(--u));
+    padding:calc(20 * var(--u)) calc(36 * var(--u)); }
+  .check { display:flex; align-items:center; gap:calc(24 * var(--u));
+    padding:calc(28 * var(--u)) 0; border-bottom:calc(2 * var(--u)) dashed rgba(245,197,66,.3);
+    font-size:calc(34 * var(--u)); opacity:.35; transition:opacity .4s; }
+  .check:last-child { border-bottom:none; }
+  .check .dot { flex:none; width:calc(52 * var(--u)); height:calc(52 * var(--u)); border-radius:50%;
+    border:calc(3 * var(--u)) solid #f5c542; display:flex; align-items:center; justify-content:center;
+    font-size:calc(32 * var(--u)); font-weight:900; color:#7a0c0c; background:transparent; transition:all .35s; }
+  .check.done { opacity:1; }
+  .check.done .dot { background:linear-gradient(180deg,#ffe9a8,#f5c542); }
+  .check small { display:block; font-size:calc(26 * var(--u)); color:#ffd9c2; margin-top:calc(4 * var(--u)); }
+  .bar-wrap { margin-top:calc(52 * var(--u)); height:calc(22 * var(--u)); border-radius:999px;
+    background:rgba(0,0,0,.3); overflow:hidden; border:calc(2 * var(--u)) solid rgba(245,197,66,.5); }
+  .bar { height:100%; width:0; border-radius:999px;
+    background:linear-gradient(90deg,#f5c542,#ffe9a8); transition:width .5s ease; }
+  .bar-num { margin-top:calc(16 * var(--u)); text-align:center; font-size:calc(30 * var(--u)); color:#ffd97a; font-weight:700; }
+
+  /* result */
+  .result-head { margin-top:calc(84 * var(--u)); text-align:center; font-size:calc(60 * var(--u)); font-weight:900; line-height:1.35; }
+  .result-head .gold { color:#ffd97a; }
+  .cert { position:relative; margin-top:calc(48 * var(--u)); background:linear-gradient(170deg,#fffaf0,#ffedcb);
+    color:#5c2e0c; border-radius:calc(28 * var(--u)); padding:calc(44 * var(--u)) calc(40 * var(--u));
+    border:calc(4 * var(--u)) solid #f5c542; box-shadow:0 calc(24 * var(--u)) calc(60 * var(--u)) rgba(0,0,0,.4); }
+  .cert::before { content:""; position:absolute; inset:calc(14 * var(--u)); border:calc(2 * var(--u)) dashed rgba(200,30,30,.45); border-radius:calc(20 * var(--u)); pointer-events:none; }
+  .cert .cert-title { text-align:center; font-size:calc(32 * var(--u)); letter-spacing:calc(8 * var(--u)); color:#a81212; font-weight:800; }
+  .cert .amount { text-align:center; margin-top:calc(26 * var(--u)); font-size:calc(104 * var(--u)); font-weight:900; color:#c81e1e; line-height:1.1; }
+  .cert .amount small { font-size:calc(44 * var(--u)); }
+  .cert .rows { margin-top:calc(30 * var(--u)); font-size:calc(29 * var(--u)); line-height:2; }
+  .cert .rows div { display:flex; justify-content:space-between; border-bottom:calc(2 * var(--u)) dotted rgba(92,46,12,.3); }
+  .cert .rows b { color:#a81212; }
+  .seal { position:absolute; right:calc(34 * var(--u)); bottom:calc(96 * var(--u));
+    width:calc(118 * var(--u)); height:calc(118 * var(--u)); border-radius:calc(16 * var(--u));
+    border:calc(5 * var(--u)) solid #c81e1e; color:#c81e1e; transform:rotate(-12deg);
+    display:flex; align-items:center; justify-content:center; text-align:center;
+    font-size:calc(34 * var(--u)); font-weight:900; line-height:1.25; opacity:.88;
+    background:rgba(200,30,30,.06); }
+
+  .vs { display:flex; gap:calc(18 * var(--u)); margin-top:calc(44 * var(--u)); }
+  .vs-card { flex:1; border-radius:calc(24 * var(--u)); padding:calc(30 * var(--u)) calc(24 * var(--u)); text-align:center; }
+  .vs-card.us { background:linear-gradient(170deg,#1d4e89,#123a6b); border:calc(3 * var(--u)) solid #7fb2e5; }
+  .vs-card.me { background:linear-gradient(170deg,#fffaf0,#ffedcb); border:calc(3 * var(--u)) solid #f5c542; color:#5c2e0c; }
+  .vs-card .who { font-size:calc(28 * var(--u)); opacity:.9; line-height:1.5; }
+  .vs-card .amt { margin-top:calc(14 * var(--u)); font-size:calc(56 * var(--u)); font-weight:900; }
+  .vs-card.us .amt { color:#a8d8ff; }
+  .vs-card.me .amt { color:#c81e1e; }
+  .vs-card .note { margin-top:calc(10 * var(--u)); font-size:calc(25 * var(--u)); opacity:.85; line-height:1.5; }
+
+  .sect { margin-top:calc(56 * var(--u)); font-size:calc(38 * var(--u)); font-weight:900; }
+  .sect .gold { color:#ffd97a; }
+  .split { margin-top:calc(28 * var(--u)); }
+  .split-row { margin-bottom:calc(26 * var(--u)); }
+  .split-row .lab { display:flex; justify-content:space-between; font-size:calc(29 * var(--u)); color:#ffe9d2; }
+  .split-row .lab b { color:#ffd97a; }
+  .split-track { margin-top:calc(12 * var(--u)); height:calc(26 * var(--u)); border-radius:999px; background:rgba(0,0,0,.3); overflow:hidden; }
+  .split-fill { height:100%; width:0; border-radius:999px; transition:width 1s ease .2s; }
+
+  .fam { display:flex; gap:calc(16 * var(--u)); margin-top:calc(30 * var(--u)); }
+  .fam button { flex:1; padding:calc(24 * var(--u)) 0; border-radius:calc(20 * var(--u)); cursor:pointer;
+    background:rgba(255,248,236,.1); border:calc(3 * var(--u)) solid rgba(245,197,66,.5);
+    color:#ffe9d2; font-size:calc(32 * var(--u)); font-weight:800; }
+  .fam button.sel { background:linear-gradient(180deg,#ffe9a8,#f5c542); color:#7a0c0c; border-color:#ffe9a8; }
+  .fam-total { margin-top:calc(28 * var(--u)); text-align:center; font-size:calc(34 * var(--u)); }
+  .fam-total b { color:#ffd97a; font-size:calc(52 * var(--u)); }
+
+  .btn-ghost { display:block; width:100%; margin-top:calc(26 * var(--u)); padding:calc(28 * var(--u)) 0;
+    border-radius:999px; cursor:pointer; font-size:calc(34 * var(--u)); font-weight:800;
+    background:transparent; border:calc(3 * var(--u)) solid rgba(245,197,66,.65); color:#ffd97a; }
+  .btn-ghost:active { background:rgba(245,197,66,.15); }
+  .disclaimer { margin-top:calc(44 * var(--u)); text-align:center; font-size:calc(24 * var(--u)); line-height:1.7; color:rgba(255,217,194,.65); }
+
+  .toast { position:fixed; left:50%; bottom:calc(90 * var(--u)); transform:translate(-50%, calc(30 * var(--u)));
+    background:rgba(20,4,4,.92); color:#ffe9a8; border:calc(2 * var(--u)) solid #f5c542;
+    padding:calc(24 * var(--u)) calc(44 * var(--u)); border-radius:999px; font-size:calc(32 * var(--u)); font-weight:800;
+    opacity:0; pointer-events:none; transition:all .35s; z-index:9; white-space:nowrap; }
+  .toast.show { opacity:1; transform:translate(-50%,0); }
+</style>
+</head>
+<body>
+<canvas class="fx" id="fx"></canvas>
+<div class="stage">
+  <div class="lanterns">
+    <div class="lantern"><div class="string"></div><div class="body">福</div><div class="tassel"></div></div>
+    <div class="lantern r"><div class="string"></div><div class="body">羊</div><div class="tassel"></div></div>
+  </div>
+
+  <!-- 屏1 领取 -->
+  <section class="screen on" id="s1">
+    <div class="center"><span class="year-tag">2027 · 丁未羊年</span></div>
+    <h1 class="center">恭喜！你有一份<br><span class="gold">新年礼物</span>待领取</h1>
+    <p class="sub center">羊年薅羊毛，全国人民人人有份<br>不用抢、不用拼手速，你的那份已经留好了</p>
+    <div class="gift-wrap">
+      <div class="gift-glow"></div>
+      <div class="gift">
+        <div class="bow">🎀</div>
+        <div class="lid"></div>
+        <div class="box"><div class="ribbon-v"></div><div class="fu">福</div></div>
+      </div>
+    </div>
+    <div class="stats">
+      <div class="stat"><b>14.08亿份</b><span>全国总量</span></div>
+      <div class="stat"><b>人人有份</b><span>一个不少</span></div>
+      <div class="stat"><b>0门槛</b><span>出生即达标</span></div>
+    </div>
+    <button class="btn-main" id="claimBtn">打开我的新年礼物</button>
+    <p class="fine">人人都有</p>
+  </section>
+
+  <!-- 屏2 办理中 -->
+  <section class="screen" id="s2">
+    <div class="proc-title">正在为你办理</div>
+    <p class="proc-sub">羊年好礼，马上到账</p>
+    <div class="checklist">
+      <div class="check" data-i="0"><div class="dot"></div><div>核验身份<small>确认是中国人 ✓</small></div></div>
+      <div class="check" data-i="1"><div class="dot"></div><div>匹配账户<small>出生时已自动开户</small></div></div>
+      <div class="check" data-i="2"><div class="dot"></div><div>计算份额<small>总盘子 ÷ 14.08亿人</small></div></div>
+      <div class="check" data-i="3"><div class="dot"></div><div>资产清算中<small>正在打包你的那一份</small></div></div>
+    </div>
+    <div class="bar-wrap"><div class="bar" id="bar"></div></div>
+    <div class="bar-num" id="barNum">0%</div>
+  </section>
+
+  <!-- 屏3 结果 -->
+  <section class="screen" id="s3">
+    <div class="result-head">🎉 恭喜你<br>领到了<span class="gold">祖传的债务</span></div>
+    <div class="cert">
+      <div class="cert-title">债 务 份 额 凭 证</div>
+      <div class="amount"><small>-¥</small><span id="amtNum">0</span></div>
+      <div class="rows">
+        <div><span>标的</span><b>恒大、万科、中植系、海航等债务</b></div>
+        <div><span>持有人</span><b>你本人</b></div>
+        <div><span>份额</span><b>14.08亿分之一</b></div>
+        <div><span>确权方式</span><b>出生即确权</b></div>
+        <div><span>到期日</span><b>祖传，无期限</b></div>
+      </div>
+      <div class="seal">出生<br>确权</div>
+    </div>
+
+    <div class="vs">
+      <div class="vs-card us">
+        <div class="who">🇺🇸 美国孩子<br>新年礼物</div>
+        <div class="amt">+$1,000</div>
+        <div class="note">特朗普账户<br>政府直接打钱</div>
+      </div>
+      <div class="vs-card me">
+        <div class="who">🇨🇳 你<br>新年礼物</div>
+        <div class="amt">-¥5,052</div>
+        <div class="note">债务大礼包<br>人人有份</div>
+      </div>
+    </div>
+
+    <div class="sect">你的 <span class="gold">¥5,052</span> 具体欠的是什么</div>
+    <div class="split">
+      <div class="split-row"><div class="lab"><span>中国恒大</span><b>约 ¥1,731</b></div>
+        <div class="split-track"><div class="split-fill" data-w="38" style="background:linear-gradient(90deg,#f5c542,#ffe9a8)"></div></div></div>
+    </div>
+
+    <div class="sect">不止房企，<span class="gold">还有这些</span></div>
+    <div class="split">
+      <div class="split-row"><div class="lab"><span>海航集团</span><b>约 ¥780</b></div>
+        <div class="split-track"><div class="split-fill" data-w="50" style="background:linear-gradient(90deg,#f5c542,#ffe9a8)"></div></div></div>
+      <div class="split-row"><div class="lab"><span>中植系（中融信托等）</span><b>约 ¥305</b></div>
+        <div class="split-track"><div class="split-fill" data-w="20" style="background:linear-gradient(90deg,#ff8a5c,#ffb37a)"></div></div></div>
+      <div class="split-row"><div class="lab"><span>明天系（包商银行等）</span><b>约 ¥213</b></div>
+        <div class="split-track"><div class="split-fill" data-w="14" style="background:linear-gradient(90deg,#ff5a3c,#ff8a5c)"></div></div></div>
+      <div class="split-row"><div class="lab"><span>雪松控股</span><b>约 ¥142</b></div>
+        <div class="split-track"><div class="split-fill" data-w="9" style="background:linear-gradient(90deg,#e0342c,#ff6a4c)"></div></div></div>
+      <div class="split-row"><div class="lab"><span>P2P爆雷（e租宝、团贷网等）</span><b>约 ¥71</b></div>
+        <div class="split-track"><div class="split-fill" data-w="5" style="background:linear-gradient(90deg,#c81e1e,#e0342c)"></div></div></div>
+      <div class="split-row"><div class="lab"><span>河南村镇银行</span><b>约 ¥28</b></div>
+        <div class="split-track"><div class="split-fill" data-w="4" style="background:linear-gradient(90deg,#a81212,#c81e1e)"></div></div></div>
+      <div class="split-row"><div class="lab"><span>浙金中心理财产品</span><b>约 ¥28</b></div>
+        <div class="split-track"><div class="split-fill" data-w="4" style="background:linear-gradient(90deg,#8f1010,#a81212)"></div></div></div>
+    </div>
+
+    <div class="sect">近期爆雷的，<span class="gold">也算你一份</span></div>
+    <div class="split">
+      <div class="split-row"><div class="lab"><span>万科（债务展期中）</span><b>约 ¥909</b></div>
+        <div class="split-track"><div class="split-fill" data-w="52" style="background:linear-gradient(90deg,#f5c542,#ffe9a8)"></div></div></div>
+      <div class="split-row"><div class="lab"><span>远洋集团</span><b>约 ¥398</b></div>
+        <div class="split-track"><div class="split-fill" data-w="23" style="background:linear-gradient(90deg,#ff8a5c,#ffb37a)"></div></div></div>
+      <div class="split-row"><div class="lab"><span>金科地产（破产重整）</span><b>约 ¥213</b></div>
+        <div class="split-track"><div class="split-fill" data-w="12" style="background:linear-gradient(90deg,#ff5a3c,#ff8a5c)"></div></div></div>
+      <div class="split-row"><div class="lab"><span>鼎益丰</span><b>约 ¥92</b></div>
+        <div class="split-track"><div class="split-fill" data-w="6" style="background:linear-gradient(90deg,#e0342c,#ff6a4c)"></div></div></div>
+      <div class="split-row"><div class="lab"><span>苏宁易购</span><b>约 ¥71</b></div>
+        <div class="split-track"><div class="split-fill" data-w="5" style="background:linear-gradient(90deg,#c81e1e,#e0342c)"></div></div></div>
+      <div class="split-row"><div class="lab"><span>国美电器</span><b>约 ¥43</b></div>
+        <div class="split-track"><div class="split-fill" data-w="4" style="background:linear-gradient(90deg,#a81212,#c81e1e)"></div></div></div>
+      <div class="split-row"><div class="lab"><span>新能源车爆雷（哪吒、威马、极越等）</span><b>约 ¥28</b></div>
+        <div class="split-track"><div class="split-fill" data-w="4" style="background:linear-gradient(90deg,#8f1010,#a81212)"></div></div></div>
+    </div>
+
+    <div class="sect">全家一起领，<span class="gold">福气翻倍</span></div>
+    <div class="fam" id="fam">
+      <button data-n="2">2口人</button>
+      <button data-n="3" class="sel">3口人</button>
+      <button data-n="4">4口人</button>
+      <button data-n="6">6口人</button>
+    </div>
+    <p class="fam-total">全家合计领到 <b id="famAmt">-¥15,156</b></p>
+
+    <button class="btn-main" id="againBtn">再来一份</button>
+    <button class="btn-ghost" id="shareBtn">分享给家人，一起领</button>
+    <button class="btn-ghost" id="refuseBtn">我拒绝领取</button>
+    <p class="disclaimer">各家总负债/未兑付规模为公开财报与报道约数，÷ 14.08亿人均摊示意<br>恒大 ¥24,374亿（2022年报）≈ 每人 ¥1,731，其余同理<br>抽象整活，别当真 · 祝大家2027羊年大吉，身体健康，钱包鼓鼓 🐑</p>
+  </section>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const $ = id => document.getElementById(id);
+const show = id => document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === id));
+let toastTimer;
+function toast(msg){
+  const t = $('toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastTimer); toastTimer = setTimeout(()=>t.classList.remove('show'), 2200);
+}
+
+/* 金粉飘落 + 烟花 */
+const cv = $('fx'), cx = cv.getContext('2d');
+function fit(){ cv.width = innerWidth; cv.height = innerHeight; }
+fit(); addEventListener('resize', fit);
+const dust = Array.from({length:70}, () => ({
+  x: Math.random()*innerWidth, y: Math.random()*innerHeight,
+  r: 1 + Math.random()*2.6, s: .25 + Math.random()*.8, ph: Math.random()*6.28
+}));
+let sparks = [];
+function fireworks(){
+  const colors = ['#ffd97a','#ff5a3c','#ffe9a8','#ff8a5c','#fff3d6'];
+  for (let b=0; b<3; b++){
+    const ox = innerWidth*(.25+.5*Math.random()), oy = innerHeight*(.18+.25*Math.random());
+    for (let i=0;i<70;i++){
+      const a = Math.random()*6.283, v = 1.5+Math.random()*4.2;
+      sparks.push({x:ox,y:oy,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:60+Math.random()*40,
+        c:colors[(Math.random()*colors.length)|0], r:1.4+Math.random()*2.2});
+    }
+  }
+}
+(function loop(t){
+  cx.clearRect(0,0,cv.width,cv.height);
+  for (const d of dust){
+    d.y += d.s; d.x += Math.sin(t/900 + d.ph)*.35;
+    if (d.y > cv.height+6){ d.y = -6; d.x = Math.random()*cv.width; }
+    cx.globalAlpha = .35 + .4*Math.abs(Math.sin(t/700 + d.ph));
+    cx.fillStyle = '#ffd97a';
+    cx.beginPath(); cx.arc(d.x,d.y,d.r,0,6.283); cx.fill();
+  }
+  cx.globalAlpha = 1;
+  sparks = sparks.filter(p => p.life > 0);
+  for (const p of sparks){
+    p.x += p.vx; p.y += p.vy; p.vy += .045; p.life--;
+    cx.globalAlpha = Math.max(p.life/90, 0);
+    cx.fillStyle = p.c;
+    cx.beginPath(); cx.arc(p.x,p.y,p.r,0,6.283); cx.fill();
+  }
+  cx.globalAlpha = 1;
+  requestAnimationFrame(loop);
+})(0);
+
+/* 流程 */
+$('claimBtn').onclick = () => {
+  show('s2'); window.scrollTo(0,0);
+  const checks = document.querySelectorAll('.check');
+  checks.forEach(c => { c.classList.remove('done'); c.querySelector('.dot').textContent=''; });
+  $('bar').style.width = '0'; $('barNum').textContent = '0%';
+  checks.forEach((c,i) => setTimeout(() => {
+    c.classList.add('done'); c.querySelector('.dot').textContent = '✓';
+    const pct = (i+1)*25;
+    $('bar').style.width = pct + '%'; $('barNum').textContent = pct + '%';
+    if (i === 3) setTimeout(result, 650);
+  }, 700 + i*850));
+};
+function result(){
+  show('s3'); window.scrollTo(0,0); fireworks();
+  setTimeout(fireworks, 700);
+  /* 金额滚动 */
+  const el = $('amtNum'), t0 = performance.now();
+  (function tick(now){
+    const p = Math.max(0, Math.min((now-t0)/1100, 1)), e = 1-Math.pow(1-p,3);
+    el.textContent = Math.round(5052*e).toLocaleString('en-US');
+    if (p<1) requestAnimationFrame(tick);
+  })(t0);
+  document.querySelectorAll('.split-fill').forEach(f => f.style.width = f.dataset.w + '%');
+}
+$('againBtn').onclick = () => { show('s1'); window.scrollTo(0,0); };
+$('refuseBtn').onclick = () => toast('拒绝无效 · 出生即确权');
+$('shareBtn').onclick = async () => {
+  const data = { title:'2027新年礼物', text:'羊年薅羊毛，人人有份，点进来领取你的新年礼物。', url: location.href };
+  if (navigator.share){ try{ await navigator.share(data); }catch(e){} }
+  else { try{ await navigator.clipboard.writeText(location.href); toast('链接已复制，发给家人吧'); }
+         catch(e){ toast('长按地址栏复制链接分享'); } }
+};
+$('fam').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  document.querySelectorAll('#fam button').forEach(x => x.classList.toggle('sel', x===b));
+  $('famAmt').textContent = '-¥' + (5052 * +b.dataset.n).toLocaleString('en-US');
+});
+</script>
+</body>
+</html>
